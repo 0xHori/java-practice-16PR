@@ -1,0 +1,18 @@
+digraph C {
+graph [rankdir=TB,bgcolor="white",pad=0.18,nodesep=0.28,ranksep=0.4];
+node [shape=record,style=filled,fontname="Times New Roman",fontsize=12,color="#2F5597",fillcolor="#F7FBFF"];
+edge [fontname="Times New Roman",fontsize=10,color="#555555"];
+app [label="{App|+ main(args : String[]) : void\l- parseDocument(value) : Document\l- run(batch, docs, poolSize) : BatchResult\l}",fillcolor="#E7F5E7"];
+test [label="{SelfCheck|+ main(args : String[]) : void\l}",fillcolor="#F4F4F4"];
+batch [label="{BatchProcessor|- processor : DocumentProcessor\l- MIN_POOL_SIZE = 1\l- MAX_POOL_SIZE = 8\l- VARIANT_POOL_SIZE = 10\l+ DEFAULT_POOL_SIZE = 8\l|+ BatchProcessor(processor)\l+ processAll(docs, poolSize) : BatchResult\l- validateDocuments(docs) : List\<Document\>\l}"];
+processor [label="{DocumentProcessor|- DEFAULT_DELAY_MILLIS = 20\l- delayMillis : long\l|+ DocumentProcessor()\l+ DocumentProcessor(delayMillis)\l+ process(document) : ProcessingResult\l}"];
+result [label="{BatchResult|- success : AtomicInteger\l- errors : ConcurrentMap\<String, String\>\l|+ registerSuccess() : void\l+ registerError(id, message) : void\l+ successCount() : int\l+ errors() : ConcurrentMap\<String, String\>\l}"];
+doc [label="{Document\n«record»|- id : String\l- sizeKb : int\l- type : String\l}"];
+pr [label="{ProcessingResult\n«record»|- documentId : String\l- checksum : long\l}"];
+app -> batch [label="запускает",style=dashed,arrowhead=open];
+test -> batch [label="проверяет",style=dashed,arrowhead=open];
+batch -> processor [label="1",arrowtail=odiamond,dir=both];
+batch -> result [label="возвращает",style=dashed,arrowhead=open];
+processor -> doc [label="читает",style=dashed,arrowhead=open];
+processor -> pr [label="возвращает",style=dashed,arrowhead=open];
+}

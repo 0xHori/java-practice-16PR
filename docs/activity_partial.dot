@@ -1,0 +1,35 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad=0.17,nodesep=0.25,ranksep=0.28];
+node [shape=box,style="rounded,filled",fontname="Times New Roman",fontsize=12,color="#2F5597",fillcolor="#EAF2F8",margin="0.12,0.08"];
+edge [fontname="Times New Roman",fontsize=10,color="#555555"];
+start [label="Начало",shape=oval,fillcolor="#E2F0D9",color="#548235"];
+stop [label="Завершение",shape=oval,fillcolor="#FCE4D6",color="#C65911"];
+input [label="App: список документов и размер пула"];
+valid [label="Пул 1–8, список и id заданы,\nid уникальны?",shape=diamond,fillcolor="#FFF2CC",color="#BF9000"];
+bad [label="IllegalArgumentException",fillcolor="#F4CCCC",color="#C00000"];
+tasks [label="Создать Callable на каждый документ\nи фиксированный ExecutorService"];
+invoke [label="invokeAll(tasks): дождаться задач\nshutdown(): прекратить приём новых"];
+get [label="Получить следующий Future.get()"];
+ok [label="Успешно?",shape=diamond,fillcolor="#FFF2CC",color="#BF9000"];
+success [label="AtomicInteger.incrementAndGet()"];
+error [label="ExecutionException:\nConcurrentHashMap.put(id, причина)"];
+more [label="Есть ещё Future?",shape=diamond,fillcolor="#FFF2CC",color="#BF9000"];
+close [label="Закрыть пул через close()\nвернуть BatchResult"];
+interrupted [label="InterruptedException: отмена задач,\nзакрытие пула, восстановление флага\nи IllegalStateException",fillcolor="#F4CCCC",color="#C00000"];
+{rank=sink; stop;}
+start -> input -> valid;
+valid -> tasks [label="да"];
+valid -> bad [label="нет"];
+tasks -> invoke -> more;
+get -> ok;
+ok -> success [label="да"];
+ok -> error [label="нет"];
+success -> more;
+error -> more;
+more -> get [label="да"];
+more -> close [label="нет"];
+invoke -> interrupted [label="прерывание",style=dashed];
+bad -> stop;
+close -> stop;
+interrupted -> stop;
+}
